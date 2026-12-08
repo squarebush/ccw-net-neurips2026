@@ -62,7 +62,7 @@
   <div class="container is-max-desktop has-text-centered">
     <h2 class="title is-3">Motivation</h2>
     <p class="question">Do a model&rsquo;s explanations cause its outputs?</p>
-    <p>Correct looking explanations can be causally wrong.</p>
+    <p>Correctly classified concepts can still be causally wrong.</p>
     <p>Autonomous vehicles: Does a &ldquo;passenger pickup&rdquo; concept activation simply correlate with the actions?</p>
     <div class="contrast">
       <div class="explain">
@@ -85,6 +85,7 @@
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">CCW-Net: Causal Concept Wrapper Network</h2>
+    <p class="has-text-centered">CCW-Net wraps a frozen pretrained backbone with a concept encoder and a new policy head, which are trained by imitation learning to match the backbone&rsquo;s task performance while jointly classifying human-interpretable concepts.</p>
     <div class="figure-box">
       <img src="./static/images/architecture.png" alt="CCW-Net architecture. A frozen pretrained policy feeds a concept encoder that outputs one vector per concept, and a bias-free attention head maps the concept vectors to the output.">
     </div>
@@ -115,7 +116,7 @@
     </div>
 
     <h3 class="title is-4 has-text-centered" style="margin-top: 2.5rem">Training</h3>
-    <p class="has-text-centered">Training edits the concept vectors and compares to how the output changes. Below, $C$ means a concept is present and $E$ means it changes the output.</p>
+    <p class="has-text-centered">Training edits the concept vectors and compares to how the output changes. Below, $C$ means a concept is present and $E$ means its effect on the output.</p>
     <div class="columns has-text-centered">
       <div class="column criterion">
         <h4 class="title is-5">Necessity</h4>
@@ -128,7 +129,7 @@
         <h4 class="title is-5">Sufficiency</h4>
         <p>$C \Rightarrow E$</p>
         <p class="quote">&ldquo;Guarantor&rdquo;</p>
-        <p>Active concepts should produce expert output</p>
+        <p>Active concepts alone should produce expert output</p>
         <p class="example">In a left turn, the Left concept vector representation alone steers the car the way the expert did.</p>
       </div>
       <div class="column criterion">
@@ -139,7 +140,7 @@
         <p class="example">Switched on together, the concept vector representations move the output by the sum of their separate moves.</p>
       </div>
     </div>
-    <p class="has-text-centered together">$C \Leftrightarrow E$: trustworthy and swappable concept representations</p>
+    <p class="has-text-centered together">$C \Leftrightarrow E$: Trustworthy and modular concept representations</p>
     <details class="math-details">
       <summary>Show the math</summary>
       <p>Each loss is a function of a change in the output, $\hat{Y}$, caused by editing concept vector $M_j$. $\Delta^{0}$ switches every vector on from zero, $\Delta^{0}_j$ switches vector $j$ alone on from zero, and $\Delta^{\mathrm{cf}}_j$ swaps vector $j$ for a counterfactual draw $\tilde{M}_j$ from the mediator model:</p>
