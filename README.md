@@ -3,6 +3,8 @@
 Code for the NeurIPS 2026 paper *Causal Concept Explanations for Deep Neural Models* by Josh Rountree, Pulkit Verma,
 Oswin So, Chuchu Fan, and Julie A. Shah.
 
+**Project page:** https://squarebush.github.io/ccw-net-neurips2026/ · **Paper:** [OpenReview](https://openreview.net/pdf?id=lrgD8sYBzf) · [arXiv](https://arxiv.org/abs/2611.14407)
+
 CCW-Net (Causal Concept Wrapper Network) wraps a frozen pretrained backbone with a concept encoder and an attention
 head. It trains them with causal alignment losses (necessity, sufficiency, independence, and presence) from
 interventional mediation analysis, so that each concept's effect on the output can be measured.
