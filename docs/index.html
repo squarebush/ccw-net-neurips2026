@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCW-Net</title>
+  <meta name="description" content="Causal Concept Explanations for Deep Neural Models (NeurIPS 2026). CCW-Net trains concept explanations to cause a model's outputs and measures how much of each output they carry.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script>
+    window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">Causal Concept Explanations for Deep Neural Models</h1>
+      <div class="is-size-5 publication-authors">
+        <span class="author-block">Josh Rountree<sup>1</sup>,</span>
+        <span class="author-block">Pulkit Verma<sup>2</sup>,</span>
+        <span class="author-block">Oswin So<sup>3</sup>,</span>
+        <span class="author-block">Chuchu Fan<sup>3</sup>,</span>
+        <span class="author-block">Julie A. Shah<sup>1</sup></span>
+      </div>
+      <div class="is-size-5 publication-authors">
+        <span class="author-block"><sup>1</sup>MIT CSAIL</span>
+        <span class="author-block"><sup>2</sup>IIT Madras</span>
+        <span class="author-block"><sup>3</sup>MIT LIDS</span>
+      </div>
+      <div class="publication-venue">NeurIPS 2026</div>
+      <div class="publication-links">
+        <span class="link-block"><a href="https://openreview.net/pdf?id=lrgD8sYBzf" class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span></a></span>
+        <span class="link-block"><a href="https://arxiv.org/abs/2611.14407" class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-book-open"></i></span><span>arXiv</span></a></span>
+        <span class="link-block"><a href="https://github.com/squarebush/ccw-net-neurips2026" class="button is-normal is-rounded is-dark"><span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a></span>
+        <span class="link-block"><a href="https://github.com/squarebush/ccw-net-neurips2026/releases/tag/v1.0" class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-database"></i></span><span>Data</span></a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>Concept-based explanations in neural models are important for the development, certification, and adoption of autonomous systems. Yet, interpretability remains correlational. Without methods to guide and quantify causal relationships between explanations, a concept explanation can be provided without being necessary or sufficient for the observed output thereby appearing correct while misleading. We introduce Causal Concept Wrapper Network (CCW-Net), the first use of interventional mediation analysis from fields such as economics, medicine, and epidemiology as a training objective to align causal effects of concept-based explanations with a model's output. We further apply mediation analysis as an evaluation tool to quantify, per concept label combination, how much of any model's output is causally attributable to each concept explanation. As a training objective, CCW-Net shapes a model's concept representations such that they are both necessary and sufficient for the outputs they are credited with and independent of other concepts' contributions. Counterfactual concept representations anchor a set of causal alignment criteria: necessity, sufficiency, and independence. Necessity drives irrelevant concept effects toward zero, sufficiency ensures relevant concept representations fully reconstruct a model's output, and independence enforces the total effect decomposes linearly across concepts. We evaluate CCW-Net across aircraft control, driving, and image classification. CCW-Net provides a step toward concept-based explanations that are not merely interpretable, but quantifiably causal, supporting safer evaluation, certification, and deployment of transparent and trustworthy neural models.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop has-text-centered">
+    <h2 class="title is-3">Motivation</h2>
+    <p class="question">Do a model&rsquo;s explanations cause its outputs?</p>
+    <p>Correct looking explanations can be causally wrong.</p>
+    <p>Autonomous vehicles: Does a &ldquo;passenger pickup&rdquo; concept activation simply correlate with the actions?</p>
+    <div class="contrast">
+      <div class="explain">
+        <p class="explain-title">Correlational Explanations</p>
+        <p class="explain-text">The concept and the output appear together</p>
+        <p class="explain-example">&ldquo;Passenger pickup&rdquo; is active when the car stops</p>
+        <p class="explain-math">$p(y \mid c)$</p>
+      </div>
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+      <div class="explain causal">
+        <p class="explain-title">Causal Explanations</p>
+        <p class="explain-text">Changing the concept changes the output. Inactive concepts have no effect.</p>
+        <p class="explain-example">Switching &ldquo;passenger pickup&rdquo; off changes whether the car stops</p>
+        <p class="explain-math">$p(y \mid do(c))$</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">CCW-Net: Causal Concept Wrapper Network</h2>
+    <div class="figure-box">
+      <img src="./static/images/architecture.png" alt="CCW-Net architecture. A frozen pretrained policy feeds a concept encoder that outputs one vector per concept, and a bias-free attention head maps the concept vectors to the output.">
+    </div>
+    <p class="caption">A concept encoder maps the frozen backbone&rsquo;s latent to one vector per concept, whose length encodes the concept&rsquo;s presence and whose direction encodes its context-dependent expression. A bias-free attention head maps the concept vectors to the wrapper output.</p>
+
+    <div class="concept-vectors">
+      <svg class="cv-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+          <marker id="cv-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path class="cv-head" d="M0,0 L10,5 L0,10 z"></path>
+          </marker>
+          <marker id="cv-head-small" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path class="cv-head-faint" d="M0,0 L10,5 L0,10 z"></path>
+          </marker>
+          <pattern id="cr-grass" width="16" height="16" patternUnits="userSpaceOnUse">
+            <rect width="16" height="16" fill="#66cc66"></rect>
+            <rect width="8" height="8" fill="#70e070"></rect>
+            <rect x="8" y="8" width="8" height="8" fill="#70e070"></rect>
+          </pattern>
+          <clipPath id="cr-clip" clipPathUnits="userSpaceOnUse">
+            <rect width="96" height="84"></rect>
+          </clipPath>
+        </defs>
+      </svg>
+      <div class="tabs-row cv-scenes" role="group" aria-label="Scene" id="cv-scenes"></div>
+      <div class="cv-grid" id="cv-grid"></div>
+      <p class="caption has-text-centered">Illustration with CarRacing&rsquo;s concepts, each concept&rsquo;s vector drawn in three dimensions. Length shows whether the concept is present (near one) or absent (near zero), and direction shows how it is expressed. Scene pictures are drawn in the style of CarRacing&rsquo;s top-down view. Drag to rotate.</p>
+    </div>
+
+    <h3 class="title is-4 has-text-centered" style="margin-top: 2.5rem">Training</h3>
+    <p class="has-text-centered">Training edits the concept vectors and compares to how the output changes. Below, $C$ means a concept is present and $E$ means it changes the output.</p>
+    <div class="columns has-text-centered">
+      <div class="column criterion">
+        <h4 class="title is-5">Necessity</h4>
+        <p>$\neg C \Rightarrow \neg E$</p>
+        <p class="quote">&ldquo;But for&rdquo;</p>
+        <p>Inactive concepts should not change output</p>
+        <p class="example">On a straightaway, editing the Left or Right concept vector representation leaves the steering unchanged.</p>
+      </div>
+      <div class="column criterion">
+        <h4 class="title is-5">Sufficiency</h4>
+        <p>$C \Rightarrow E$</p>
+        <p class="quote">&ldquo;Guarantor&rdquo;</p>
+        <p>Active concepts should produce expert output</p>
+        <p class="example">In a left turn, the Left concept vector representation alone steers the car the way the expert did.</p>
+      </div>
+      <div class="column criterion">
+        <h4 class="title is-5">Independence</h4>
+        <p>$C_1 + C_2 \Rightarrow E_1 + E_2$</p>
+        <p class="quote">Modular concept representations</p>
+        <p>Concept representations should contribute additively</p>
+        <p class="example">Switched on together, the concept vector representations move the output by the sum of their separate moves.</p>
+      </div>
+    </div>
+    <p class="has-text-centered together">$C \Leftrightarrow E$: trustworthy and swappable concept representations</p>
+    <details class="math-details">
+      <summary>Show the math</summary>
+      <p>Each loss is a function of a change in the output, $\hat{Y}$, caused by editing concept vector $M_j$. $\Delta^{0}$ switches every vector on from zero, $\Delta^{0}_j$ switches vector $j$ alone on from zero, and $\Delta^{\mathrm{cf}}_j$ swaps vector $j$ for a counterfactual draw $\tilde{M}_j$ from the mediator model:</p>
+      <p>$$\Delta^{0} = \hat{Y} - h(\mathbf{0}) \qquad \Delta^{0}_j = h(\mathbf{0}_{j \leftarrow M_j}) - h(\mathbf{0}) \qquad \Delta^{\mathrm{cf}}_j = h(M_{j \leftarrow \tilde{M}_j}) - \hat{Y}$$</p>
+      <p>$$\mathcal{L}_{\mathrm{nec}} = \mathbb{E}\Big[\sum_{j:\, c_j = 0} \lVert \Delta^{\mathrm{cf}}_j \rVert^2\Big] \qquad \mathcal{L}_{\mathrm{suf}} = \mathbb{E}\Big[\big\lVert h(\mathbf{0}) + \sum_{j:\, c_j = 1} \Delta^{0}_j - Y \big\rVert^2\Big] \qquad \mathcal{L}_{\mathrm{ind}} = \mathbb{E}\Big[\big\lVert \Delta^{0} - \sum_{j} \Delta^{0}_j \big\rVert^2\Big]$$</p>
+      <p>Here $c_j$ is concept $j$&rsquo;s label and $Y$ is the expert output.</p>
+    </details>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Evaluation</h2>
+    <p class="has-text-centered lead-question">When the scene changes, does the change in output flow through the right concepts?</p>
+    <div class="columns is-vcentered">
+      <div class="column">
+        <ol class="steps">
+          <li><strong>Match.</strong> For each test scene, draw similar real test scenes from two sets that differ by one active concept, for example left turns (A) and right turns (B).</li>
+          <li><strong>Switch.</strong> Switch each concept vector representation from its A match to its B match, one at a time, and measure how far the output moves. We repeat this in every order and average the results.</li>
+          <li><strong>Share.</strong> Each concept&rsquo;s share of the total movement is its fraction of the effect. Active concepts should carry all of it, and inactive concepts none.</li>
+        </ol>
+      </div>
+      <div class="column">
+        <div class="figure-box">
+          <img src="./static/images/matching.png" alt="Matching in z-scored feature space. For a test input i, a left-turn scene, a match is drawn from set A, left-turn scenes, and from set B, right-turn scenes, within a radius. Closer scenes are more likely to be picked.">
+        </div>
+        <p class="caption">Matches are drawn from nearby scenes in each set, and closer scenes are more likely to be picked.</p>
+      </div>
+    </div>
+    <div class="swap">
+      <div class="swap-fig" id="swap-fig"></div>
+      <div class="swap-controls">
+        <p class="swap-status" id="swap-status"></p>
+        <button type="button" class="swap-toggle" id="swap-toggle">Pause</button>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background: var(--navy)"></span>From the A match</span>
+        <span><span class="sw" style="background: var(--accent)"></span>From the B match</span>
+      </div>
+      <p class="caption has-text-centered">Illustration of the concept switching process. Drag to rotate.</p>
+    </div>
+    <details class="math-details">
+      <summary>Show the math</summary>
+      <p>Concept $j$&rsquo;s interventional indirect effect, $\mathrm{IE}_j$, is the average change in the model&rsquo;s output, $h$, when its concept vector representation switches from the A match, $M_j^{\mathcal{A}}$, to the B match, $M_j^{\mathcal{B}}$. The other concepts&rsquo; representations, $M_{-j}$, come from the B match if they have already switched and from the A match otherwise:</p>
+      <p>$$\mathrm{IE}_j = \mathbb{E}\left[ h\left(M_j^{\mathcal{B}}, M_{-j}\right) - h\left(M_j^{\mathcal{A}}, M_{-j}\right) \right]$$</p>
+      <p>Concept $j$&rsquo;s fraction of the effect, $\rho_j$, is the size of its effect, $\lVert \mathrm{IE}_j \rVert$, divided by the total over all concepts $k$. Summing the fractions of the active concepts (label $c_j = 1$) gives $\rho_{\text{active}}$, and of the inactive concepts ($c_j = 0$) gives $\rho_{\text{inactive}}$:</p>
+      <p>$$\rho_j = \frac{\lVert \mathrm{IE}_j \rVert}{\sum_k \lVert \mathrm{IE}_k \rVert} \qquad \rho_{\text{active}} = \sum_{j:\, c_j = 1} \rho_j \qquad \rho_{\text{inactive}} = \sum_{j:\, c_j = 0} \rho_j$$</p>
+      <p>$\mathbb{E}$ averages over test inputs, their matches, and every switching order.</p>
+    </details>
+    <h3 class="title is-4 has-text-centered" style="margin-top: 2.5rem">Explore the Results</h3>
+    <p class="has-text-centered explore-intro">Pick a domain, a model, and a concept combination. Orange bars are the concepts active in those scenes.</p>
+
+    <div class="explorer">
+      <div class="controls">
+        <div class="control-group">
+          <span class="label-text" id="domain-label">Domain</span>
+          <div class="tabs-row" role="group" aria-labelledby="domain-label" id="domain-tabs"></div>
+        </div>
+        <div class="control-group">
+          <span class="label-text" id="model-label">Model</span>
+          <div class="tabs-row" role="group" aria-labelledby="model-label" id="model-tabs"></div>
+        </div>
+        <div class="control-group">
+          <label class="label-text" for="combination-select">Concept combination</label>
+          <select class="combo-select" id="combination-select"></select>
+        </div>
+      </div>
+      <div class="chart" id="chart" aria-live="polite"></div>
+      <div class="legend">
+        <span><span class="sw" style="background: var(--accent)"></span>Active concept</span>
+        <span><span class="sw" style="background: var(--bar-inactive)"></span>Inactive concept</span>
+        <span>Line: 95% interval over ten seeds</span>
+      </div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <p class="caption">From Tables 1 and 2 of the paper.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Selected Results</h2>
+    <p class="has-text-centered lead-question">How much of the effect do the active concepts carry?</p>
+    <div class="hl-panel">
+      <div class="hl-axis"><span></span><div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><span></span></div>
+      <p class="hl-group">CarRacing</p>
+      <div class="hl-row ours"><span class="hl-name">CCW-Net (Ours)</span><div class="track"><div class="fill" style="width:89.8%"></div><div class="ci" style="left:87.3%;width:5%"></div><div class="even" style="left:33.3%"></div></div><span class="bar-val">89.8 <span class="pm">± 2.5</span></span></div>
+      <div class="hl-row"><span class="hl-name">CW-Net</span><div class="track"><div class="fill" style="width:33.1%"></div><div class="ci" style="left:31.5%;width:3.2%"></div><div class="even" style="left:33.3%"></div></div><span class="bar-val">33.1 <span class="pm">± 1.6</span></span></div>
+      <p class="hl-group">Aircraft control</p>
+      <div class="hl-row ours"><span class="hl-name">CCW-Net (Ours)</span><div class="track"><div class="fill" style="width:94.5%"></div><div class="ci" style="left:92.3%;width:4.4%"></div><div class="even" style="left:50%"></div></div><span class="bar-val">94.5 <span class="pm">± 2.2</span></span></div>
+      <div class="hl-row"><span class="hl-name">CW-Net</span><div class="track"><div class="fill" style="width:50%"></div><div class="ci" style="left:43.8%;width:12.4%"></div><div class="even" style="left:50%"></div></div><span class="bar-val">50.0 <span class="pm">± 6.2</span></span></div>
+      <p class="hl-group">Bird classification (CUB-200)</p>
+      <div class="hl-row ours"><span class="hl-name">CCW-Net (Ours)</span><div class="track"><div class="fill" style="width:91.3%"></div><div class="ci" style="left:91%;width:0.6%"></div></div><span class="bar-val">91.3 <span class="pm">± 0.3</span></span></div>
+      <div class="hl-row"><span class="hl-name">CBM</span><div class="track"><div class="fill" style="width:41.6%"></div><div class="ci" style="left:41%;width:1.2%"></div></div><span class="bar-val">41.6 <span class="pm">± 0.6</span></span></div>
+      <div class="legend hl-legend">
+        <span><span class="sw" style="background: var(--accent)"></span>CCW-Net (Ours)</span>
+        <span><span class="sw" style="background: var(--bar-inactive)"></span>Prior concept-based model</span>
+        <span>Line: 95% interval over ten seeds</span>
+        <span>Dashed line: even split over the concepts</span>
+      </div>
+    </div>
+    <p class="caption has-text-centered">On CUB-200, neither model uses the alignment losses, so the gap comes from CCW-Net&rsquo;s architecture alone.</p>
+    <p class="has-text-centered">CCW-Net&rsquo;s explanations are more faithful than prior art.</p>
+
+    <p class="has-text-centered lead-question" style="margin-top: 2.5rem">Accurate or disentangled concepts are insufficient for causal faithfulness.</p>
+    <div class="hl-cards">
+      <div class="hl-card">
+        <p class="hl-card-title">CW-Net, aircraft control</p>
+        <span class="hl-big">91.2% / 98.2%</span>
+        <span class="hl-sub">concept accuracy on its two concept sets</span>
+        <span class="hl-yet">yet the active concepts carry only</span>
+        <span class="hl-big warn">50.0%</span>
+        <div class="hl-mini warn"><div class="fill" style="width:50%"></div><div class="even" style="left:50%"></div></div>
+        <span class="hl-sub">of the effect, the same as an even split</span>
+      </div>
+      <div class="hl-card">
+        <p class="hl-card-title">CBM, bird classification</p>
+        <span class="hl-big">97.7%</span>
+        <span class="hl-sub">concept accuracy</span>
+        <span class="hl-yet">yet the active concepts carry only</span>
+        <span class="hl-big warn">41.6%</span>
+        <div class="hl-mini warn"><div class="fill" style="width:41.6%"></div></div>
+        <span class="hl-sub">of the effect</span>
+      </div>
+      <div class="hl-card">
+        <p class="hl-card-title">CW-Net, aircraft control</p>
+        <span class="hl-big">0.998</span>
+        <span class="hl-sub">DCI disentanglement (maximum 1)</span>
+        <span class="hl-yet">yet the active concepts carry only</span>
+        <span class="hl-big warn">50.0%</span>
+        <div class="hl-mini warn"><div class="fill" style="width:50%"></div><div class="even" style="left:50%"></div></div>
+        <span class="hl-sub">of the effect, the same as an even split</span>
+      </div>
+    </div>
+    <p class="has-text-centered">Causal faithfulness is its own property separate from explanation accuracy and disentanglement.<br>CCW-Net provides a method to design for and measure it.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop has-text-centered">
+    <h2 class="title is-3">Causal Faithfulness can be Trained for and Measured</h2>
+    <ol class="contribs">
+      <li>Mediation analysis becomes a training objective for deep networks.</li>
+      <li>Vector concepts with zero-valued absence make interventions well defined.</li>
+      <li>Evaluation method quantifies each concept&rsquo;s causal share of the output.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">BibTeX</h2>
+    <div class="bibtex-wrap">
+      <button class="button is-small is-light copy-btn" id="copy-bib" type="button">Copy</button>
+      <pre id="bibtex"><code>@inproceedings{rountree2026causal,
+  title     = {Causal Concept Explanations for Deep Neural Models},
+  author    = {Rountree, Josh and Verma, Pulkit and So, Oswin and Fan, Chuchu and Shah, Julie A.},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container is-max-desktop footer-ack">
+    <p>Research was sponsored by the Department of the Air Force Artificial Intelligence Accelerator and was accomplished under Cooperative Agreement Number FA8750-19-2-1000. The views and conclusions contained in this document are those of the authors and should not be interpreted as representing the official policies, either expressed or implied, of the Department of the Air Force or the U.S. Government. The U.S. Government is authorized to reproduce and distribute reprints for Government purposes notwithstanding any copyright notation herein. The authors acknowledge the MIT SuperCloud and Lincoln Laboratory Supercomputing Center for providing HPC resources that have contributed to the research results reported within this paper. The authors declare no competing interests.</p>
+  </div>
+  <svg class="band" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
+    <polygon class="o" points="0,10 610,40 610,70 0,70"></polygon>
+    <ellipse class="g" cx="720" cy="74" rx="190" ry="54"></ellipse>
+    <polygon class="s" points="880,14 1000,50 1000,70 880,70"></polygon>
+  </svg>
+</footer>
+
+<script src="./static/js/data.js"></script>
+<script src="./static/js/script.js"></script>
+<script src="./static/js/vectors.js"></script>
+<script src="./static/js/swap.js"></script>
+</body>
+</html>
