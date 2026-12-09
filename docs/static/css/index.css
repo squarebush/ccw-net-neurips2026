@@ -191,3 +191,58 @@ a:hover { color: #8a3d13; }
   .hl-cards { grid-template-columns: 1fr; }
   .hl-axis, .hl-row { grid-template-columns: 104px minmax(0, 1fr) 84px; gap: 8px; }
 }
+
+/* Synced with the poster (8 Dec): inline redrawn figures, results styling, and the accuracy cards */
+.figure-box svg { display: block; width: 100%; height: auto; }
+.pb-arrow { stroke: #123790; stroke-width: 2.4; fill: none; }
+.pb-thin { stroke: #123790; stroke-width: 1.1; }
+.pb-input { fill: #E2E2E9; }
+.pb-xcol { fill: #f4f4f6; }
+.pb-zcol { fill: #ffffff; stroke: #b9bcc0; stroke-width: 1.2; }
+.pb-fout { fill: #F5F3EC; }
+.pb-fin { fill: #86BBD0; }
+.pb-g { fill: #C5E3EB; }
+.pb-headfill { fill: #F9C9C7; }
+.pb-lbl { font-size: 16px; fill: var(--ink); }
+.pb-hdr { font-size: 14px; }
+.pb-math { font-size: 18px; font-style: italic; fill: var(--ink); }
+.pb-sub { font-size: 12px; }
+.pb-small { font-size: 13px; }
+.pb-pre { fill: #9E4589; }
+.pb-sq { fill: #C38674; }
+.pm-zone { fill: #f2f3f4; stroke: #555b61; stroke-width: 1.6; stroke-dasharray: 6 5; }
+.pm-a { fill: var(--navy); }
+.pm-b { fill: var(--accent); }
+.pm-ring { fill: none; stroke-width: 2.2; }
+.pm-ring-a { stroke: var(--navy); }
+.pm-ring-b { stroke: var(--accent); }
+.pm-link { stroke-width: 2; }
+.pm-link-a { stroke: var(--navy); }
+.pm-link-b { stroke: var(--accent); }
+.pm-lab-a { fill: var(--navy); }
+.pm-lab-b { fill: var(--accent); }
+.pm-star { fill: var(--ink); stroke: #ffffff; stroke-width: 1.5; }
+.pm-title { font-size: 15px; }
+.figure-box .pf-s { font-size: 14px; fill: var(--muted); }
+.figure-box .pf-row { font-size: 17px; font-weight: 700; fill: var(--ink); }
+.intuition { margin: 0.4rem auto 1rem; max-width: 760px; }
+/* Results: axis labels sit at their values, no interior gridlines, a darker even-split line */
+.hl-axis .ticks { position: relative; display: block; height: 1.3em; }
+.hl-axis .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.hl-axis .ticks span:nth-child(1) { left: 0; }
+.hl-axis .ticks span:nth-child(2) { left: 25%; }
+.hl-axis .ticks span:nth-child(3) { left: 50%; }
+.hl-axis .ticks span:nth-child(4) { left: 75%; }
+.hl-axis .ticks span:nth-child(5) { left: 100%; }
+.hl-panel .track { background: none; }
+.hl-panel .even { border-left: 2px dashed #3c4043; opacity: 0.9; }
+.hl-gnote { font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-left: 4px; }
+/* Accuracy cards: navy = the high score, gray = the baseline's effect share, orange tick = CCW-Net */
+.hl-big.hl-good { color: var(--navy); }
+.hl-mini.good .fill { background: var(--navy); }
+.hl-big.warn { color: var(--ink); }
+.hl-mini.warn .fill { background: var(--bar-inactive); }
+.hl-mini .ours { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--accent); }
+.hl-numrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.hl-ours { color: var(--accent); font-weight: 700; font-size: 0.85rem; white-space: nowrap; margin-bottom: 6px; }
+.figure-box > svg { margin-top: 0.9rem; }
